@@ -26,7 +26,16 @@ function parseVideo(raw) {
   var video = Object.assign({}, raw);
   var dated = raw.title.match(/^(\d{4})(\d{2})(\d{2})\s*(.+)$/);
   var trip = raw.title.match(/^(\d{4})(.+?)\s*Day\s*(\d+)\s*(.*)$/i);
-  if (dated) {
+  // 「20241228 彰化二日遊Day1」：開頭是出發日，同一趟的每一天收進同一本相本
+  var datedTrip = dated && dated[4].match(/^(.+?)\s*Day\s*(\d+)\s*(.*)$/i);
+  if (datedTrip) {
+    video.year = dated[1];
+    video.date = dated[1] + '-' + dated[2] + '-' + dated[3];
+    video.albumId = video.date + '-' + datedTrip[1];
+    video.albumName = datedTrip[1];
+    video.day = Number(datedTrip[2]);
+    video.label = 'Day ' + datedTrip[2] + (datedTrip[3] ? ' ' + datedTrip[3] : '');
+  } else if (dated) {
     video.year = dated[1];
     video.date = dated[1] + '-' + dated[2] + '-' + dated[3];
     video.albumId = video.date + '-' + dated[4];
